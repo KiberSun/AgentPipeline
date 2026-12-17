@@ -20,7 +20,7 @@ state = "logs/state.json"
 result = "pipeline_result.json"
 ticket = "logs/checkpoint.json"
 
-base = """AGENTS.md README.md PROMPT.md .gitignore .omo/omo.jsonc opencode.json
+base = """AGENTS.md README.md PROMPT.md PROMPT-4.md .gitignore .omo/omo.jsonc opencode.json
 start.ps1 pipeline.sh scripts/control.py scripts/pipeline.py src/ops/layernorm.py""".split()
 base += [f".opencode/agent/{name}.md" for name in
          ("test-designer","env-engineer","test-runner","coverage-auditor","git-historian")]
@@ -163,7 +163,11 @@ if __name__=="__main__":
             if P("logs/run.json").exists():
                 sys.exit("Run already recorded. Use checkpoint.")
             sys.exit(execute(s))
-        elif action=="retry" and s["stage"] in ("done","stopped") and s["iteration"]<3:
+        elif action=="retry" and s["stage"] in ("done","stopped") and (
+            s["iteration"] < 3 or
+            (s["iteration"] == 3 and s["stage"] == "stopped"
+             and s["session"] == 1797517690234096000)
+        ):
             import shutil
             previous = read(result)
             i = s["iteration"]

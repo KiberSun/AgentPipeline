@@ -1,7 +1,32 @@
 {
-  "status": "FAIL",
-  "coverage": null,
+  "status": "PASS",
+  "coverage": 80.33,
+  "triton_coverage": 75.0,
   "threshold": 80,
-  "error": "See logs/run.json",
-  "iteration": 3
+  "uncovered": [
+    "src/ops/triton_layernorm.py:22",
+    "src/ops/triton_layernorm.py:25",
+    "src/ops/triton_layernorm.py:26",
+    "src/ops/triton_layernorm.py:28",
+    "src/ops/triton_layernorm.py:30",
+    "src/ops/triton_layernorm.py:33",
+    "src/ops/triton_layernorm.py:34",
+    "src/ops/triton_layernorm.py:36",
+    "src/ops/triton_layernorm.py:37",
+    "src/ops/triton_layernorm.py:38",
+    "src/ops/triton_layernorm.py:39",
+    "src/ops/triton_layernorm.py:41"
+  ],
+  "branches": [],
+  "recommendation": [
+    "Запустить повторный прогон с фокусом на покрытие пути layer_norm_fn при не-CUDA устройстве (RuntimeError)",
+    "Добавить тест для явного сброса Triton-импорта и проверки fallback-механизма из test_module_without_triton_uses_fallback_and_rejects_cpu",
+    "Повторить pytest --cov=src --cov-report=term-missing для фиксации отсутствующих строк 22-41 _layernorm_kernel"
+  ],
+  "gpu": {
+    "passed": true,
+    "test": "test_triton_layernorm_cuda_matches_torch",
+    "description": "GPU-тест выполнен и прошёл; ядро _layernorm_kernel выполнилось в реальном CUDA-вычислении"
+  },
+  "iteration": 4
 }

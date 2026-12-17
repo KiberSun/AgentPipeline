@@ -2,7 +2,7 @@
 description: Проектирует и исправляет тесты LayerNorm
 mode: all
 temperature: 0.1
-model: aitunnel/qwen3.7-flash
+model: aitunnel/deepseek-v4.1-flash-1214
 permission:
   "*": deny
   read: allow

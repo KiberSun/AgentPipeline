@@ -1,4 +1,4 @@
-param([switch]$Pipeline, [switch]$List)
+param([switch]$Pipeline, [switch]$List, [switch]$Iteration4)
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 $env:XDG_DATA_HOME="$pwd/.local/data"
@@ -33,6 +33,9 @@ try {
         Write-Warning "Could not verify the model catalog. Check the first response."
     }
     if ($Pipeline) { python scripts/pipeline.py }
+    elseif ($Iteration4) {
+        opencode --model $orchestrator --agent "Sisyphus - ultraworker" --prompt "LAB3-4. Read PROMPT-4.md and AGENTS.md. I authorize iteration 4 after stopped iteration 3. Follow PROMPT-4.md exactly. Respond in Russian."
+    }
     else { opencode --model $orchestrator }
     $code = $LASTEXITCODE
 } finally {

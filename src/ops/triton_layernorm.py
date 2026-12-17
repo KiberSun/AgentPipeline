@@ -14,8 +14,8 @@ if _try_triton:
 
     @triton.jit
     def _layernorm_kernel(
-        X_ptr, Y_ptr, W_ptr, B_ptr, mean_ptr,
-        stride_x_row, stride_y_row, stride_w, stride_b, stride_mean,
+        X_ptr, Y_ptr, W_ptr, B_ptr,
+        stride_x_row, stride_y_row,
         D, eps,
     ):
         """One-row-per-program-instance LayerNorm kernel with masking."""
@@ -29,11 +29,9 @@ if _try_triton:
 
         m = tl.sum(x, axis=0) / D
 
-        _x = x - m
+        # Padded lanes must stay zero so they do not contribute to variance.
+        _x = tl.where(mask, x - m, 0.0)
         v = tl.sum(_x * _x, axis=0) / D
-
-        if mean_ptr is not None:
-            tl.store(mean_ptr + pid * stride_mean, m)
 
         inv_std = 1.0 / tl.sqrt(v + eps)
         w = tl.load(W_ptr + cols, mask=mask, other=0.0)
@@ -103,15 +101,10 @@ def layer_norm_fn(x, weight, bias, eps=1e-5):
 
     B = x.shape[0]
 
-    mean_buf = torch.empty(B, dtype=torch.float32, device=dev)
-
     _layernorm_kernel[(B,)](
-        x_c, y, w_c, b_c, mean_buf,
+        x_c, y, w_c, b_c,
         stride_x_row=x_c.stride(0),
         stride_y_row=y.stride(0),
-        stride_w=w_c.stride(0),
-        stride_b=b_c.stride(0),
-        stride_mean=mean_buf.stride(0),
         D=d, eps=eps,
     )
 

@@ -1,5 +1,5 @@
 {
-  "iteration": 3,
+  "iteration": 4,
   "python": "/mnt/d/Labs/Semester3/Chernobaev/venv/bin/python",
   "commands": [
     {
@@ -37,10 +37,15 @@
         "--cov-report=xml",
         "--cov-report=term-missing"
       ],
-      "code": 1
+      "code": 0
     }
   ],
-  "gpu_passed": false,
-  "code": 1,
-  "status": "FAIL"
+  "gpu_passed": true,
+  "line_percent": {
+    "layernorm.py": 100.0,
+    "triton_layernorm.py": 75.0,
+    "total": 80.33
+  },
+  "code": 0,
+  "status": "OK"
 }

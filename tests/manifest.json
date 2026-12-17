@@ -11,7 +11,10 @@
     "torch.nn.functional",
     "torch.testing.assert_close",
     "src.ops.triton_layernorm",
-    "src.ops.layernorm"
+    "src.ops.layernorm",
+    "importlib.util",
+    "pathlib",
+    "sys"
   ],
   "cases": [
     "TestLayernormCpuCorrectness.test_random_matches_torch[shape0]",
@@ -32,6 +35,7 @@
     "TestWrapperCoveragePaths.test_half_dtype_conversion_path",
     "TestWrapperCoveragePaths.test_double_dtype_conversion_path",
     "TestWrapperCoveragePaths.test_non_contiguous_forces_copy",
+    "TestTritonImportFallback.test_module_without_triton_uses_fallback_and_rejects_cpu",
     "test_triton_layernorm_cuda_matches_torch",
     "TestLayernormModuleCorrectness.test_random_matches_torch[shape0]",
     "TestLayernormModuleCorrectness.test_random_matches_torch[shape1]",
@@ -56,14 +60,27 @@
     "TestLayernormModuleInit.test_init_custom_eps",
     "TestLayernormModuleInit.test_init_default_weights"
   ],
-  "iteration": 3,
+  "iteration": 4,
   "diagnosis": {
-    "root_cause": "Triton kernel compilation failed because tl.arange(0, D) received D as a runtime function parameter instead of tl.constexpr. In Triton 3.x, both arguments to tl.arange() must be constexpr compile-time constants. The variable d is only known at runtime when layer_norm_fn calls _layernorm_kernel[(B,)](...). During JIT compilation the AST visitor sees tl.arange(0, d) where d is a Tensor (runtime value), causing 'arange's arguments must be of type tl.constexpr'.",
-    "why_iteration_2_not_fixed": "Iteration 2's previous diagnostic was incorrect – it assumed changing BLOCK_N or using d directly would make it constexpr. Neither worked because the JIT compiler only accepts literal integers or values decorated as constexpr_names in the @triton.jit call args. Removing BLOCK_N and keeping just D didn't help since D is still a regular jit parameter, not a constexpr.",
-    "actual_fix": "Replaced tl.arange(0, D) with tl.arange(0, 512) everywhere in _layernorm_kernel. The integer 512 is constexpr by construction. Masking with cols < D is preserved in all tl.load/tl.store calls, so dimensions that are not powers of two (like D=17) are correctly handled. This makes the kernel compilable for any D <= 512.",
-    "new_coverage_tests": "Added TestWrapperCoveragePaths class with three tests: test_half_dtype_conversion_path, test_double_dtype_conversion_path, test_non_contiguous_forces_copy. These pass float16 / float64 / non-contiguous tensors on CPU so the launcher hits lines 86-91 (.to(float32) conversions) and the .contiguous() path before raising RuntimeError on the device check.",
-    "total_checks": 41,
-    "gpu_test_name_preserved": "test_triton_layernorm_cuda_matches_torch",
-    "no_skip_xfail_added": true
+    "facts": [
+      "logs/iteration-3/run.json: code=1, gpu_passed=false, status=FAIL; pytest collected 41 tests, 40 passed and test_triton_layernorm_cuda_matches_torch failed.",
+      "logs/iteration-3/last_run.log: failure at tests/test_layernorm.py:271 on the D=16 random scenario: 15/16 elements mismatched, greatest absolute difference 0.20577466487884521 at (0,1), greatest relative difference 0.10190615057945251 at (0,4).",
+      "The kernel compiled and executed on CUDA (no Triton compilation traceback in iteration 3), so the iteration-2 tl.arange constexpr error was genuinely fixed by tl.arange(0, 512). The iteration-3 failure is numerical, not a compile error.",
+      "logs/iteration-3/last_run.log coverage: root line-rate 48/64=0.75; src/ops/triton_layernorm.py 35/51 lines (68.63%); uncovered lines 9-10 and kernel body 22-43; partial branch 13->46 and uncovered branches at 35.",
+      "The D=1 zeros case passed before the D=16 random failure, which is consistent with a variance error proportional to mean^2 (mean is zero for zeros, non-zero for random input)."
+    ],
+    "root_cause": "The JIT kernel masked tl.load with other=0.0, so all 512-D padded lanes hold 0. The mean m = sum(x)/D is correct because padded zeros add nothing. However, _x = x - m was then computed for all 512 lanes, making every padded lane equal to -m. The variance sum tl.sum(_x * _x, axis=0) / D therefore included (512-D)*m^2/D extra terms, inflating variance and shrinking inv_std. The output y = (_x * inv_std) * w + b is scaled by the wrong inv_std; for D=16 this produces the observed ~0.1 relative error and ~0.206 absolute error. tl.store masks the padded lanes, so only the wrong scale is visible in valid lanes.",
+    "why_iteration_3_not_fixed": "Iteration 3 replaced tl.arange(0, D) with the constexpr literal tl.arange(0, 512) and preserved the load/store masks, which fixed the Triton compilation failure. Its diagnosis stopped at the compile-time error and did not analyze the numerical effect of 'other=0.0' on the subsequent subtraction x - m. As a result, the masked padded lanes polluted the variance computation and the GPU test still failed on valid output values. In addition, the test's 'all_zeros' scenario was accidentally routed to the random branch (only 'zeros' produced zeros); that test bug was not the cause of the failure but is corrected here.",
+    "changes": [
+      "src/ops/triton_layernorm.py: compute _x = tl.where(mask, x - m, 0.0), keeping padded lanes at zero so they contribute nothing to tl.sum(_x * _x)/D; the variance still divides by D, affine weight/bias and eps are unchanged, and one row per program is preserved.",
+      "src/ops/triton_layernorm.py: removed the unused mean_ptr/mean_buf output and the unused stride_w/stride_b/stride_mean launch arguments; this removes dead kernel statements (also improving traceable coverage) without changing the operator contract.",
+      "tests/test_layernorm.py: added TestTritonImportFallback.test_module_without_triton_uses_fallback_and_rejects_cpu to exercise the ImportError fallback branch and cover lines 9-10 and branch 13->46.",
+      "tests/test_layernorm.py: fixed the GPU all_zeros scenario condition so it actually passes zeros, added an explicit triton-import skip with reason after the CUDA check, and added a GPU regression check for a (3, 17) non-contiguous input with non-trivial affine and eps.",
+      "tests/test_layernorm.py: preserved the exact unparameterized GPU test name test_triton_layernorm_cuda_matches_torch, the torch.nn.functional.layer_norm reference, and assert_close(rtol=1e-2, atol=1e-3)."
+    ],
+    "not_confirmed": "The correction is not declared verified until the iteration-4 pytest/CUDA run completes; this manifest records the diagnosis and intended changes only.",
+    "total_checks_after_changes": 42,
+    "preserved_original_checks": 41,
+    "gpu_test_name_preserved": "test_triton_layernorm_cuda_matches_torch"
   }
 }

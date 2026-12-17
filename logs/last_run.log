@@ -42,106 +42,51 @@ platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /mnt/d/Labs/Semes
 cachedir: .pytest_cache
 rootdir: /mnt/d/Labs/Semester3/Chernobaev/Lab3
 plugins: platformdirs-4.14.8, cov-7.1.0
-collecting ... collected 41 items
+collecting ... collected 42 items
 
 tests/test_layernorm.py::TestLayernormCpuCorrectness::test_random_matches_torch[shape0] PASSED [  2%]
 tests/test_layernorm.py::TestLayernormCpuCorrectness::test_random_matches_torch[shape1] PASSED [  4%]
 tests/test_layernorm.py::TestLayernormCpuCorrectness::test_random_matches_torch[shape2] PASSED [  7%]
 tests/test_layernorm.py::TestLayernormCpuCorrectness::test_random_matches_torch[shape3] PASSED [  9%]
-tests/test_layernorm.py::TestLayernormCpuCorrectness::test_zeros_cpu PASSED [ 12%]
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_zeros_cpu PASSED [ 11%]
 tests/test_layernorm.py::TestLayernormCpuCorrectness::test_large_constant_cpu PASSED [ 14%]
-tests/test_layernorm.py::TestLayernormCpuCorrectness::test_custom_eps_cpu PASSED [ 17%]
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_custom_eps_cpu PASSED [ 16%]
 tests/test_layernorm.py::TestLayernormCpuCorrectness::test_non_square_shape_cpu PASSED [ 19%]
 tests/test_layernorm.py::TestLayerNormFnErrors::test_wrong_ndim PASSED   [ 21%]
-tests/test_layernorm.py::TestLayerNormFnErrors::test_weight_length_mismatch PASSED [ 24%]
+tests/test_layernorm.py::TestLayerNormFnErrors::test_weight_length_mismatch PASSED [ 23%]
 tests/test_layernorm.py::TestLayerNormFnErrors::test_bias_length_mismatch PASSED [ 26%]
-tests/test_layernorm.py::TestLayerNormFnErrors::test_wrong_device PASSED [ 29%]
-tests/test_layernorm.py::TestLayerNormFnErrors::test_wrong_dtype PASSED  [ 31%]
-tests/test_layernorm.py::TestNonContiguousInput::test_sliced_input PASSED [ 34%]
-tests/test_layernorm.py::TestNonContiguousInput::test_float16_coercion PASSED [ 36%]
-tests/test_layernorm.py::TestWrapperCoveragePaths::test_half_dtype_conversion_path PASSED [ 39%]
-tests/test_layernorm.py::TestWrapperCoveragePaths::test_double_dtype_conversion_path PASSED [ 41%]
-tests/test_layernorm.py::TestWrapperCoveragePaths::test_non_contiguous_forces_copy PASSED [ 43%]
-tests/test_layernorm.py::test_triton_layernorm_cuda_matches_torch FAILED [ 46%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape0] PASSED [ 48%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape1] PASSED [ 51%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape2] PASSED [ 53%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape3] PASSED [ 56%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_zeros_module[16] PASSED [ 58%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_zeros_module[32] PASSED [ 60%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_zeros_module[64] PASSED [ 63%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_large_constant_module[16] PASSED [ 65%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_large_constant_module[32] PASSED [ 68%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_large_constant_module[64] PASSED [ 70%]
+tests/test_layernorm.py::TestLayerNormFnErrors::test_wrong_device PASSED [ 28%]
+tests/test_layernorm.py::TestLayerNormFnErrors::test_wrong_dtype PASSED  [ 30%]
+tests/test_layernorm.py::TestNonContiguousInput::test_sliced_input PASSED [ 33%]
+tests/test_layernorm.py::TestNonContiguousInput::test_float16_coercion PASSED [ 35%]
+tests/test_layernorm.py::TestWrapperCoveragePaths::test_half_dtype_conversion_path PASSED [ 38%]
+tests/test_layernorm.py::TestWrapperCoveragePaths::test_double_dtype_conversion_path PASSED [ 40%]
+tests/test_layernorm.py::TestWrapperCoveragePaths::test_non_contiguous_forces_copy PASSED [ 42%]
+tests/test_layernorm.py::TestTritonImportFallback::test_module_without_triton_uses_fallback_and_rejects_cpu PASSED [ 45%]
+tests/test_layernorm.py::test_triton_layernorm_cuda_matches_torch PASSED [ 47%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape0] PASSED [ 50%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape1] PASSED [ 52%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape2] PASSED [ 54%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape3] PASSED [ 57%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_zeros_module[16] PASSED [ 59%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_zeros_module[32] PASSED [ 61%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_zeros_module[64] PASSED [ 64%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_large_constant_module[16] PASSED [ 66%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_large_constant_module[32] PASSED [ 69%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_large_constant_module[64] PASSED [ 71%]
 tests/test_layernorm.py::TestLayernormModuleCorrectness::test_custom_eps_module[16] PASSED [ 73%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_custom_eps_module[32] PASSED [ 75%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_custom_eps_module[32] PASSED [ 76%]
 tests/test_layernorm.py::TestLayernormModuleCorrectness::test_custom_eps_module[64] PASSED [ 78%]
 tests/test_layernorm.py::TestLayernormModuleCorrectness::test_nonstandard_weight_module[16] PASSED [ 80%]
-tests/test_layernorm.py::TestLayernormModuleCorrectness::test_nonstandard_weight_module[32] PASSED [ 82%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_nonstandard_weight_module[32] PASSED [ 83%]
 tests/test_layernorm.py::TestLayernormModuleCorrectness::test_nonstandard_weight_module[64] PASSED [ 85%]
-tests/test_layernorm.py::TestLayernormModuleInit::test_init_parameters_shape[1] PASSED [ 87%]
+tests/test_layernorm.py::TestLayernormModuleInit::test_init_parameters_shape[1] PASSED [ 88%]
 tests/test_layernorm.py::TestLayernormModuleInit::test_init_parameters_shape[8] PASSED [ 90%]
 tests/test_layernorm.py::TestLayernormModuleInit::test_init_parameters_shape[17] PASSED [ 92%]
 tests/test_layernorm.py::TestLayernormModuleInit::test_init_parameters_shape[100] PASSED [ 95%]
 tests/test_layernorm.py::TestLayernormModuleInit::test_init_custom_eps PASSED [ 97%]
 tests/test_layernorm.py::TestLayernormModuleInit::test_init_default_weights PASSED [100%]
 
-=================================== FAILURES ===================================
-___________________ test_triton_layernorm_cuda_matches_torch ___________________
-
-    def test_triton_layernorm_cuda_matches_torch():
-        """Run only when a CUDA device and triton are available; skip otherwise."""
-        try:
-            import torch.cuda
-            has_cuda = torch.cuda.is_available()
-        except Exception:
-            has_cuda = False
-    
-        if not has_cuda:
-            pytest.skip("No CUDA device found")
-    
-        try:
-            from src.ops.triton_layernorm import layer_norm_fn
-        except (ImportError, AttributeError) as exc:
-            pytest.skip(f"triton unavailable: {exc}")
-    
-        dev = torch.device("cuda")
-    
-        sizes_and_scenarios = [
-            (1, "zeros"),
-            (16, "random"),
-            (17, "random"),   # non-power-of-two
-            (100, "random"),
-            (1, "large_const"),
-            (8, "all_zeros"),
-        ]
-    
-        torch.manual_seed(42)
-        for d_val, scenario in sizes_and_scenarios:
-            if scenario == "zeros":
-                x_np = torch.zeros(1, d_val, dtype=torch.float32, device=dev)
-            elif scenario == "large_const":
-                x_np = torch.full((1, d_val), 2 ** 20, dtype=torch.float32,
-                                  device=dev)
-            else:
-                torch.manual_seed(42)
-                x_np = torch.randn(1, d_val, dtype=torch.float32, device=dev)
-    
-            w_np = torch.ones(d_val, dtype=torch.float32, device=dev)
-            b_np = torch.zeros(d_val, dtype=torch.float32, device=dev)
-    
-            y_triton = layer_norm_fn(x_np, w_np, b_np, eps=1e-5)
-            y_torch = F.layer_norm(x_np, [d_val], weight=w_np, bias=b_np,
-                                   eps=1e-5)
-    
->           assert_close(y_triton, y_torch, rtol=1e-2, atol=1e-3)
-E           AssertionError: Tensor-likes are not close!
-E           
-E           Mismatched elements: 15 / 16 (93.8%)
-E           Greatest absolute difference: 0.20577466487884521 at index (0, 1) (up to 0.001 allowed)
-E           Greatest relative difference: 0.10190615057945251 at index (0, 4) (up to 0.01 allowed)
-
-tests/test_layernorm.py:271: AssertionError
 =============================== warnings summary ===============================
 tests/test_layernorm.py::test_triton_layernorm_cuda_matches_torch
   /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
@@ -155,8 +100,8 @@ _______________ coverage: platform linux, python 3.14.4-final-0 ________________
 Name                          Stmts   Miss Branch BrPart  Cover   Missing
 -------------------------------------------------------------------------
 src/ops/layernorm.py             13      0      0      0   100%
-src/ops/triton_layernorm.py      51     16     18      1    72%   9-10, 13->46, 22-43
+src/ops/triton_layernorm.py      48     12     16      0    81%   22-41
 -------------------------------------------------------------------------
-TOTAL                            64     16     18      1    77%
+TOTAL                            61     12     16      0    84%
 Coverage XML written to file coverage.xml
-=================== 1 failed, 40 passed, 1 warning in 34.44s ===================
+======================== 42 passed, 1 warning in 35.14s ========================

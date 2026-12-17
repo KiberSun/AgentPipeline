@@ -220,6 +220,49 @@ class TestWrapperCoveragePaths:
 
 
 # ---------------------------------------------------------------------------
+# Triton ImportError fallback (CPU)
+# ---------------------------------------------------------------------------
+
+class TestTritonImportFallback:
+
+    def test_module_without_triton_uses_fallback_and_rejects_cpu(self):
+        """When triton is unavailable the module still imports and the
+        launcher raises RuntimeError on a CPU tensor (covers the ImportError
+        fallback branch)."""
+        import importlib.util
+        import pathlib
+        import sys
+
+        module_path = (
+            pathlib.Path(__file__).resolve().parents[1]
+            / "src" / "ops" / "triton_layernorm.py"
+        )
+        saved = {
+            name: sys.modules.get(name)
+            for name in ("triton", "triton.language")
+        }
+        try:
+            sys.modules["triton"] = None
+            sys.modules["triton.language"] = None
+            spec = importlib.util.spec_from_file_location(
+                "_triton_layernorm_without_triton", module_path
+            )
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        finally:
+            for name, saved_module in saved.items():
+                if saved_module is None:
+                    sys.modules.pop(name, None)
+                else:
+                    sys.modules[name] = saved_module
+
+        assert module._try_triton is False
+        x = torch.randn(2, 4)
+        with pytest.raises(RuntimeError, match="Triton kernel requires"):
+            module.layer_norm_fn(x, torch.ones(4), torch.zeros(4))
+
+
+# ---------------------------------------------------------------------------
 # GPU test – triton kernel matches torch on CUDA  (MUST be named exactly this)
 # ---------------------------------------------------------------------------
 
@@ -233,6 +276,11 @@ def test_triton_layernorm_cuda_matches_torch():
 
     if not has_cuda:
         pytest.skip("No CUDA device found")
+
+    try:
+        import triton  # noqa: F401
+    except ImportError as exc:
+        pytest.skip(f"triton unavailable: {exc}")
 
     try:
         from src.ops.triton_layernorm import layer_norm_fn
@@ -252,7 +300,7 @@ def test_triton_layernorm_cuda_matches_torch():
 
     torch.manual_seed(42)
     for d_val, scenario in sizes_and_scenarios:
-        if scenario == "zeros":
+        if scenario in ("zeros", "all_zeros"):
             x_np = torch.zeros(1, d_val, dtype=torch.float32, device=dev)
         elif scenario == "large_const":
             x_np = torch.full((1, d_val), 2 ** 20, dtype=torch.float32,
@@ -283,6 +331,19 @@ def test_triton_layernorm_cuda_matches_torch():
                                    eps=eps_test)
 
             assert_close(y_triton, y_torch, rtol=1e-2, atol=1e-3)
+
+    # regression: (B, D) non-contiguous input, non-power-of-two D,
+    # non-trivial affine; masked padding must not affect the variance.
+    torch.manual_seed(42)
+    base = torch.randn(3, 34, dtype=torch.float32, device=dev)
+    x_bd = base[:, ::2]  # shape (3, 17), non-contiguous
+    w_bd = torch.linspace(0.5, 1.5, 17, dtype=torch.float32, device=dev)
+    b_bd = torch.linspace(-0.5, 0.5, 17, dtype=torch.float32, device=dev)
+
+    y_triton = layer_norm_fn(x_bd, w_bd, b_bd, eps=1e-5)
+    y_torch = F.layer_norm(x_bd, [17], weight=w_bd, bias=b_bd, eps=1e-5)
+
+    assert_close(y_triton, y_torch, rtol=1e-2, atol=1e-3)
 
 
 # ---------------------------------------------------------------------------
