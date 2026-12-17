@@ -6,7 +6,7 @@ Sisyphus, для LAB3 делегируй последовательно толь
 2. Для design и env вызови указанного агента, проверь файлы и передай test-runner {"action":"checkpoint"}. Это меняет только logs/state.json. Сверяй stage после каждого перехода.
 3. Для run вызови test-runner с {"action":"run"} ровно один раз. Если logs/run.json уже есть, прочитай его. При code=0 и gpu_passed=true вызови test-runner с {"action":"checkpoint"} для перехода к audit без коммита. Затем вызови coverage-auditor. При code!=0 пропусти аудит и сразу фиксируй FAIL.
 4. Только после аудита или ошибки run вызови git-historian с {"action":"review","stage":"audit","state":"logs/state.json"} (при ошибке stage="run"). В files нужны все пути из таблицы за итерацию. Затем test-runner с {"action":"checkpoint"} создаёт единственный локальный коммит. Проверь stage=done либо stopped. При ошибке заявки верни её автору на исправление один раз.
-5. Если stage=done, статус FAIL по покрытию и iteration < 3, вызови test-runner с {"action":"retry"} и начни с design. Иначе верни pipeline_result.json. При stopped не повторяй запуск.
+5. Если stage=done, статус FAIL по покрытию и iteration < 3, вызови test-runner с {"action":"retry"} и начни с design. Иначе верни pipeline_result.json. При stopped не повторяй запуск автоматически. Только по отдельному прямому запросу пользователя на следующую итерацию при stopped и FAIL вызови test-runner с action=retry один раз до пункта 1. Проверь новый номер и stage=design. Путь к предыдущим журналам указан в logs/state.json в поле previous.
 
 |stage|агент|action|файлы итерации|
 |---|---|---|---|

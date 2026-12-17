@@ -11,16 +11,17 @@ except ImportError:
 
 
 if _try_triton:
+
     @triton.jit
     def _layernorm_kernel(
         X_ptr, Y_ptr, W_ptr, B_ptr, mean_ptr,
         stride_x_row, stride_y_row, stride_w, stride_b, stride_mean,
-        D, eps, BLOCK_N,
+        D, eps,
     ):
         """One-row-per-program-instance LayerNorm kernel with masking."""
         pid = tl.program_id(0)
         row_off = pid * stride_x_row
-        cols = tl.arange(0, BLOCK_N)
+        cols = tl.arange(0, D)
         mask = cols < D
 
         x = tl.load(X_ptr + row_off + cols, mask=mask, other=0.0).to(tl.float32)
@@ -41,13 +42,33 @@ if _try_triton:
         tl.store(Y_ptr + row_off + cols, y, mask=mask)
 
 
-def _next_power_of_two(n):
-    if n <= 1:
-        return 1
-    return 1 << (n - 1).bit_length()
-
-
 def layer_norm_fn(x, weight, bias, eps=1e-5):
+    """Launch the Triton LayerNorm kernel on a CUDA device.
+
+    Parameters
+    ----------
+    x : torch.Tensor
+        2-D tensor of shape ``(B, D)``. Must be on CUDA. Float32 is required;
+        other types are coerced automatically.
+    weight : torch.Tensor
+        Affine weight vector of length ``D``.
+    bias : torch.Tensor
+        Affine bias vector of length ``D``.
+    eps : float
+        Epsilon term added under the square root.
+
+    Returns
+    -------
+    torch.Tensor
+        Normalised output of the same shape and dtype as *x*.
+
+    Raises
+    ------
+    ValueError
+        If ``x`` is not 2-D or weight / bias lengths do not match ``D``.
+    RuntimeError
+        If the tensors are not on a CUDA device.
+    """
     if x.ndim != 2:
         raise ValueError(f"Expected 2-D tensor, got {x.ndim}-D")
     _, d = x.shape
@@ -76,8 +97,6 @@ def layer_norm_fn(x, weight, bias, eps=1e-5):
     y = torch.empty_like(x, dtype=torch.float32)
 
     B = x.shape[0]
-    blk_n = _next_power_of_two(d)
-    blk_n = max(blk_n, 1)
 
     mean_buf = torch.empty(B, dtype=torch.float32, device=dev)
 
@@ -88,7 +107,7 @@ def layer_norm_fn(x, weight, bias, eps=1e-5):
         stride_w=w_c.stride(0),
         stride_b=b_c.stride(0),
         stride_mean=mean_buf.stride(0),
-        D=d, eps=eps, BLOCK_N=blk_n,
+        D=d, eps=eps,
     )
 
     return y

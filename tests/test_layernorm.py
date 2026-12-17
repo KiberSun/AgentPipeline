@@ -38,6 +38,42 @@ def seed():
 
 
 # ---------------------------------------------------------------------------
+# Contiguous wrapper fixture (shapes aligned for valid calls)
+# ---------------------------------------------------------------------------
+
+@pytest.fixture()
+def wrap_data():
+    """Shared fixture that builds valid tensors on CPU for wrapper calls."""
+    B, D = 2, 8
+    x = torch.randn(B, D)
+    w = torch.ones(D)
+    b = torch.zeros(D)
+    return x, w, b
+
+
+@pytest.fixture()
+def wrap_contig_data():
+    """Explicitly contiguous tensors on CPU for reaching device check."""
+    B, D = 2, 8
+    x = torch.randn(B, D).contiguous()
+    w = torch.ones(D).contiguous()
+    b = torch.zeros(D).contiguous()
+    return x, w, b
+
+
+@pytest.fixture()
+def wrap_non_contig_data():
+    """Non-contiguous slice with shapes aligned to feature dim."""
+    B, D = 2, 8
+    x_raw = torch.randn(B, D)
+    x_nc = x_raw[:, ::2].clone().detach()   # strided, non-contiguous, D'=4
+    d2 = x_nc.shape[1]                       # 4
+    w = torch.ones(d2)
+    b = torch.zeros(d2)
+    return x_nc, w, b
+
+
+# ---------------------------------------------------------------------------
 # CPU tests – correctness against torch.nn.functional.layer_norm
 # ---------------------------------------------------------------------------
 
@@ -63,7 +99,7 @@ class TestLayernormCpuCorrectness:
         assert_close(result, expected, rtol=1e-2, atol=1e-3, check_dtype=False)
 
     def test_large_constant_cpu(self, seed):
-        x = torch.full((2, 8), 2 ** 20)
+        x = torch.full((2, 8), 2 ** 20, dtype=torch.float32)
         w = torch.tensor([2.0] * 8)
         b = torch.tensor([-1.0] * 8)
         result = _layer_norm_ref(x, 1e-5, w, b)
@@ -90,16 +126,6 @@ class TestLayernormCpuCorrectness:
 # Wrapper error-handling tests  (CPU-facing layer_norm_fn on cpu tensor)
 # ---------------------------------------------------------------------------
 
-@pytest.fixture()
-def wrap_data():
-    """Shared fixture that builds valid tensors on CPU for wrapper calls."""
-    B, D = 2, 8
-    x = torch.randn(B, D)
-    w = torch.ones(D)
-    b = torch.zeros(D)
-    return x, w, b
-
-
 class TestLayerNormFnErrors:
 
     def test_wrong_ndim(self, wrap_data):
@@ -119,10 +145,20 @@ class TestLayerNormFnErrors:
         with pytest.raises(ValueError):
             _layer_norm_fn_gpu(x, w, bad_b)
 
-    def test_wrong_device(self, wrap_data):
-        x, w, b = wrap_data
+    def test_wrong_device(self, wrap_contig_data):
+        """CPU tensor should raise RuntimeError immediately."""
+        x, w, b = wrap_contig_data
         with pytest.raises(RuntimeError):
             _layer_norm_fn_gpu(x, w, b)  # x is CPU, kernel demands CUDA
+
+    def test_wrong_dtype(self, wrap_contig_data):
+        """Float16 input must be rejected when on CPU (before coercion path)."""
+        x, w, b = wrap_contig_data
+        x_f16 = x.half()
+        w_f16 = w.half()
+        b_f16 = b.half()
+        with pytest.raises(RuntimeError):
+            _layer_norm_fn_gpu(x_f16, w_f16, b_f16)
 
 
 # ---------------------------------------------------------------------------
@@ -131,20 +167,18 @@ class TestLayerNormFnErrors:
 
 class TestNonContiguousInput:
 
-    def test_sliced_input(self, wrap_data):
-        """Wrap should handle non-contiguous input via .contiguous()."""
-        x_raw, w, b = wrap_data
-        x_nc = x_raw[:, ::2].clone().detach()  # strided -> non-contiguous
-        ref = F.layer_norm(x_nc, [x_nc.shape[1]], weight=w[:x_nc.shape[1]],
-                           bias=b[:x_nc.shape[1]], eps=1e-5)
-        # Direct call to our wrapper on CPU must raise RuntimeError (device mismatch)
+    def test_sliced_input(self, wrap_non_contig_data):
+        """Non-contiguous view raises on CPU; wrapper does not produce wrong
+        results silently."""
+        x_nc, w, b = wrap_non_contig_data
+        ref = F.layer_norm(x_nc, [x_nc.shape[1]], weight=w,
+                           bias=b, eps=1e-5)
         with pytest.raises(RuntimeError):
             _layer_norm_fn_gpu(x_nc, w, b)
-        # But if we move to CUDA first it would work – here we just check
-        # the wrapper does NOT silently produce wrong results on CPU.
 
-    def test_float16_coercion(self, wrap_data):
-        x, w, b = wrap_data
+    def test_float16_coercion(self, wrap_contig_data):
+        """Float16 tensors should fail before reaching the conversion path."""
+        x, w, b = wrap_contig_data
         x_f16 = x.half()
         w_f16 = w.half()
         b_f16 = b.half()
@@ -158,7 +192,6 @@ class TestNonContiguousInput:
 
 def test_triton_layernorm_cuda_matches_torch():
     """Run only when a CUDA device and triton are available; skip otherwise."""
-    # Import inside test so missing-triton failure doesn't affect CPU-only runs
     try:
         import torch.cuda
         has_cuda = torch.cuda.is_available()
@@ -170,7 +203,6 @@ def test_triton_layernorm_cuda_matches_torch():
 
     try:
         from src.ops.triton_layernorm import layer_norm_fn
-        has_triton = True
     except (ImportError, AttributeError) as exc:
         pytest.skip(f"triton unavailable: {exc}")
 
@@ -185,6 +217,7 @@ def test_triton_layernorm_cuda_matches_torch():
         (8, "all_zeros"),
     ]
 
+    torch.manual_seed(42)
     for d_val, scenario in sizes_and_scenarios:
         if scenario == "zeros":
             x_np = torch.zeros(1, d_val, dtype=torch.float32, device=dev)
@@ -207,6 +240,7 @@ def test_triton_layernorm_cuda_matches_torch():
     # additional: non-standard eps & affine
     for eps_test in [1e-7, 1e-3, 1e-2]:
         for d_test in [1, 16, 17, 100]:
+            torch.manual_seed(42)
             x_np = torch.randn(1, d_test, dtype=torch.float32, device=dev)
             w_np = torch.full((d_test,), 2.0, dtype=torch.float32, device=dev)
             b_np = torch.full((d_test,), -1.0, dtype=torch.float32, device=dev)
@@ -222,7 +256,16 @@ def test_triton_layernorm_cuda_matches_torch():
 # Tests for src.ops.layernorm – LayerNorm nn.Module
 # ---------------------------------------------------------------------------
 
-from src.ops.layernorm import LayerNorm
+# Lazy import so module loads even without CUDA/triton
+_LayerNorm_cls = None
+
+
+def _get_LayerNorm():
+    global _LayerNorm_cls
+    if _LayerNorm_cls is None:
+        from src.ops.layernorm import LayerNorm
+        _LayerNorm_cls = LayerNorm
+    return _LayerNorm_cls
 
 
 class TestLayernormModuleCorrectness:
@@ -230,10 +273,11 @@ class TestLayernormModuleCorrectness:
     @pytest.fixture
     def ln_default(self, dim):
         """LayerNorm with default weight/bias on CPU."""
-        return LayerNorm(dim)
+        return _get_LayerNorm()(dim)
 
     @pytest.mark.parametrize("shape", [(1, 16), (1, 64), (4, 16), (4, 64)])
     def test_random_matches_torch(self, shape, seed):
+        LayerNorm = _get_LayerNorm()
         x = torch.randn(*shape)
         d = shape[1]
         ln = LayerNorm(d)
@@ -249,14 +293,14 @@ class TestLayernormModuleCorrectness:
 
     def test_large_constant_module(self, seed, ln_default):
         d = ln_default.weight.shape[0]
-        x = torch.full((2, d), 2 ** 20)
+        x = torch.full((2, d), 2 ** 20, dtype=torch.float32)
         result = ln_default(x)
         expected = F.layer_norm(x, [d], eps=1e-5)
         assert_close(result, expected, rtol=1e-2, atol=1e-3)
 
     def test_custom_eps_module(self, seed, ln_default, dim):
         x = torch.randn(1, dim)
-        ln_custom = LayerNorm(dim, eps=1e-7)
+        ln_custom = _get_LayerNorm()(dim, eps=1e-7)
         result = ln_custom(x)
         expected = F.layer_norm(x, [dim], eps=1e-7)
         assert_close(result, expected, rtol=1e-2, atol=1e-3)
@@ -276,16 +320,16 @@ class TestLayernormModuleInit:
 
     @pytest.mark.parametrize("d_model", [1, 8, 17, 100])
     def test_init_parameters_shape(self, d_model):
-        m = LayerNorm(d_model)
+        m = _get_LayerNorm()(d_model)
         assert m.weight.shape == (d_model,)
         assert m.bias.shape == (d_model,)
         assert m.eps == 1e-5
 
     def test_init_custom_eps(self):
-        m = LayerNorm(32, eps=1e-3)
+        m = _get_LayerNorm()(32, eps=1e-3)
         assert m.eps == 1e-3
 
     def test_init_default_weights(self):
-        m = LayerNorm(64)
+        m = _get_LayerNorm()(64)
         assert torch.equal(m.weight, torch.ones(64))
         assert torch.equal(m.bias, torch.zeros(64))

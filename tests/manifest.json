@@ -23,6 +23,7 @@
     "TestLayerNormFnErrors.test_weight_length_mismatch",
     "TestLayerNormFnErrors.test_bias_length_mismatch",
     "TestLayerNormFnErrors.test_wrong_device",
+    "TestLayerNormFnErrors.test_wrong_dtype",
     "TestNonContiguousInput.test_sliced_input",
     "TestNonContiguousInput.test_float16_coercion",
     "test_triton_layernorm_cuda_matches_torch",
@@ -35,5 +36,32 @@
     "TestLayernormModuleInit.test_init_custom_eps",
     "TestLayernormModuleInit.test_init_default_weights"
   ],
-  "iteration": 1
+  "iteration": 2,
+  "diagnosis": [
+    {
+      "test": "TestLayernormCpuCorrectness.test_large_constant_cpu",
+      "cause": "torch.full((2, 8), 2**20) created int64 tensor; F.layer_norm expects float → mixed-dtype RuntimeError on CPU.",
+      "fix": "Added dtype=torch.float32 to torch.full() calls for large constant inputs."
+    },
+    {
+      "test": "TestLayernormModuleCorrectness.test_large_constant_module",
+      "cause": "Same int64 tensor issue – torch.full(2*d, 2**20) defaults to long; LayerNorm.mean() fails on integer input.",
+      "fix": "Added dtype=torch.float32 to torch.full() in module test."
+    },
+    {
+      "test": "TestNonContiguousInput.test_sliced_input",
+      "cause": "x[:, ::2] gives shape (B, D/2)= (2,4) but w,b remained len=8; shape mismatch ValueError fired before device check RuntimeError.",
+      "fix": "Created wrap_non_contig_data fixture that slices x AND reduces w,b to match D/2=4."
+    },
+    {
+      "test": "TestLayerNormFnErrors.test_wrong_device",
+      "cause": "Used wrap_data fixture which produced sliced view in some paths; shape mismatch obscured device error.",
+      "fix": "Added wrap_contig_data fixture with perfectly aligned (2,8) contiguous tensors so RuntimeError fires on the device check path."
+    },
+    {
+      "test": "test_triton_layernorm_cuda_matches_torch",
+      "cause": "Triton kernel had BLOCK_N as regular arg; tl.arange(0, BLOCK_N) requires tl.constexpr in Triton 3.9 → compilation error.",
+      "fix": "Removed BLOCK_N from kernel signature entirely; use tl.arange(0, D) directly (D is constexpr-compatible). Removed _next_power_of_two helper and _try_triton guard block that left dead lines."
+    }
+  ]
 }

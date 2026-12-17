@@ -163,13 +163,33 @@ if __name__=="__main__":
             if P("logs/run.json").exists():
                 sys.exit("Run already recorded. Use checkpoint.")
             sys.exit(execute(s))
-        elif (action=="retry" and s["stage"]=="done" and
-              read(result)["status"]=="FAIL" and s["iteration"]<3):
+        elif action=="retry" and s["stage"] in ("done","stopped") and s["iteration"]<3:
+            import shutil
             previous = read(result)
-            clean()
-            save(result, previous)
-            s.update(iteration=s["iteration"]+1,stage="design")
-            save(state,s)
+            i = s["iteration"]
+            if previous["status"]!="FAIL" or previous["iteration"]!=i:
+                sys.exit("Expected FAIL for current iteration")
+            if s["stage"]=="stopped":
+                run = read("logs/run.json")
+                if run["iteration"]!=i or not run["code"]:
+                    sys.exit("Expected a failed run")
+            archive = P(f"logs/iteration-{i}")
+            archive.mkdir(exist_ok=True)
+            paths = [state, result, ticket, "logs/run.json", "logs/last_run.log",
+                     "coverage.xml", "logs/pytest.xml", "logs/env.json", "tests/manifest.json"]
+            for name in paths:
+                src = P(name)
+                if src.is_file():
+                    dst = archive/src.name
+                    if dst.exists() and dst.read_bytes()!=src.read_bytes():
+                        sys.exit(f"Archive conflict: {dst}")
+                    shutil.copy2(src,dst)
+            s.update(iteration=i+1,stage="design",previous=archive.as_posix())
+            tmp = P(state).with_suffix(".tmp")
+            save(tmp,s)
+            for name in (ticket,"logs/run.json","logs/last_run.log","coverage.xml","logs/pytest.xml"):
+                P(name).unlink(missing_ok=True)
+            tmp.replace(state)
         else:
             sys.exit("Invalid transition")
 
