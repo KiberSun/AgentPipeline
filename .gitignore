@@ -1,0 +1,14 @@
+.local/
+.venv*/
+__pycache__/
+.pytest_cache/
+.coverage
+.opencode/node_modules/
+.opencode/package*
+.opencode/bun*
+.env*
+logs/session*
+.omo/*.lock
+logs/state.json
+.omo/*.bak.*
+logs/pytest.xml

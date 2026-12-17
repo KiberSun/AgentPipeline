@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": ["oh-my-openagent@5.1.139"],
+  "enabled_providers": ["aitunnel"],
+  "model": "aitunnel/qwen3.7-flash",
+  "small_model": "aitunnel/qwen3.7-flash",
+  "provider": {
+    "aitunnel": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "AI Tunnel",
+      "env": ["AITUNNEL_API_KEY"],
+      "options": {
+        "baseURL": "https://api.aitunnel.ru/v1",
+        "apiKey": "{env:AITUNNEL_API_KEY}",
+        "timeout": 120000
+      },
+      "models": {
+        "qwen3.7-flash": {"name": "Qwen 3.7 Flash", "tool_call": true}
+      }
+    }
+  },
+  "permission": {"bash": "deny"}
+}

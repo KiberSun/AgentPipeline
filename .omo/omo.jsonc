@@ -1,0 +1,40 @@
+{
+  "[opencode]": {
+    "agents": {
+      "sisyphus": {
+        "temperature": 0.1,
+        "models": [
+          "aitunnel/qwen3.7-flash"
+        ]
+      },
+      "prometheus": {
+        "temperature": 0.1,
+        "models": [
+          "aitunnel/qwen3.7-flash"
+        ]
+      },
+      "explore": {
+        "temperature": 0.1,
+        "models": [
+          "aitunnel/qwen3.7-flash"
+        ]
+      },
+      "librarian": {
+        "temperature": 0.1,
+        "models": [
+          "aitunnel/qwen3.7-flash"
+        ]
+      },
+      "sisyphus-junior": {
+        "temperature": 0.1,
+        "models": [
+          "aitunnel/qwen3.7-flash"
+        ]
+      }
+    },
+    "runtime_fallback": false
+  },
+  "_migrations": [
+    "2026-08-reasoning-unification"
+  ]
+}
