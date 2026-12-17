@@ -1,15 +1,19 @@
 {
   "stage": "run",
-  "iteration": 2,
-  "message": "GPU test FAIL: tl.arange получает не-constexpr D в ядре Triton",
+  "iteration": 3,
+  "message": "GPU компиляция исправлена, но ядро Triton выдаёт неверные числа (15/16 элементов не совпадают с Torch)",
   "evidence": [
-    "pytest code=1, gpu_passed=false, status=FAIL в logs/run.json (команда pytest вернула код 1)",
-    "pipeline_result.json status=FAIL, coverage=null (создан автоматически при ошибке run)",
-    "test_triton_layernorm_cuda_matches_torch упал: ValueError arange's arguments must be of type tl.constexpr — параметр D передан в tl.arange без constexpr",
-    "coverage total 69% (layernorm.py 100%, triton_layernorm.py 63%) ниже порога 80%"
+    "logs/state.json: iteration=3, stage=\"run\"",
+    "logs/run.json: code=1, gpu_passed=false, статус FAIL",
+    "pytest: 40 passed, 1 failed (test_triton_layernorm_cuda_matches_torch), 0 skipped",
+    "log строка 141: Mismatched elements 15/16 (93.8%), max abs diff 0.2058 at index (0,1)",
+    "log строка 142: max rel diff 0.1019 at index (0,4), rtol=1e-2 atol=1e-3",
+    "coverage.xml line-rate=0.75 total (layernorm.py 1.0, triton_layernorm.py 0.6863)",
+    "triton_layernorm.py:25 cols = tl.arange(0, 512) — compiled successfully, 41 тестов собрано",
+    "pipeline_result.json: auto-created on run error, status FAIL, iteration 3, error 'See logs/run.json'"
   ],
-  "cause": "LLM",
-  "resolution": "Итерация-1: из 5 ошибок устранено 4 (int64 torch.full→float32, sliced_input shape mismatch, wrong_device fixture, wrong_dtype); осталось 1 GPU-ошибка — D не объявлен constexpr в _layernorm_kernel сигнатуре; покрытие 69% ниже порога 80%",
+  "cause": "Ошибка LLM",
+  "resolution": "Исправлена ошибка компиляции (tl.arange теперь получает constexpr 512 вместо параметра D), 40 CPU-тестов проходят; GPU-тест выполняет ядро на CUDA, но результаты численно не совпадают с torch.nn.functional.layer_norm (max abs 0.2058, max rel 0.1019). Общий line-rate покрытия 75 % ниже порога 80 %. Покрытие triton_layernorm.py — 68.63 %, непокрытый блок kernel (lines 22-43) из-за того что ядро выполняется на GPU и не ловится covstat.",
   "files": [
     "tests/__init__.py",
     "tests/test_layernorm.py",

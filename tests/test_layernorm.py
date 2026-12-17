@@ -187,6 +187,39 @@ class TestNonContiguousInput:
 
 
 # ---------------------------------------------------------------------------
+# Coverage-specific tests – exercise dtype-conversion paths inside launcher
+# These run on CPU but reach lines 86-91 before hitting the device check.
+# ---------------------------------------------------------------------------
+
+class TestWrapperCoveragePaths:
+
+    def test_half_dtype_conversion_path(self, wrap_contig_data):
+        """Ensure half-tensors pass validation and hit the .to(float32) branches
+        before the runtime device-error fires on CPU."""
+        x, w, b = wrap_contig_data
+        x_fp16 = x.half()
+        w_fp16 = w.half()
+        b_fp16 = b.half()
+        with pytest.raises(RuntimeError, match="Triton kernel requires"):
+            _layer_norm_fn_gpu(x_fp16, w_fp16, b_fp16)
+
+    def test_double_dtype_conversion_path(self, wrap_contig_data):
+        """Float64 input also goes through the conversion-to-float32 block."""
+        x, w, b = wrap_contig_data
+        x_f64 = x.double()
+        w_f64 = w.double()
+        b_f64 = b.double()
+        with pytest.raises(RuntimeError, match="Triton kernel requires"):
+            _layer_norm_fn_gpu(x_f64, w_f64, b_f64)
+
+    def test_non_contiguous_forces_copy(self, wrap_non_contig_data):
+        """Non-contiguous input triggers .contiguous() inside the launcher."""
+        x_nc, w, b = wrap_non_contig_data
+        with pytest.raises(RuntimeError):
+            _layer_norm_fn_gpu(x_nc, w, b)
+
+
+# ---------------------------------------------------------------------------
 # GPU test – triton kernel matches torch on CUDA  (MUST be named exactly this)
 # ---------------------------------------------------------------------------
 

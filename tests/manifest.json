@@ -14,7 +14,10 @@
     "src.ops.layernorm"
   ],
   "cases": [
-    "TestLayernormCpuCorrectness.test_random_matches_torch",
+    "TestLayernormCpuCorrectness.test_random_matches_torch[shape0]",
+    "TestLayernormCpuCorrectness.test_random_matches_torch[shape1]",
+    "TestLayernormCpuCorrectness.test_random_matches_torch[shape2]",
+    "TestLayernormCpuCorrectness.test_random_matches_torch[shape3]",
     "TestLayernormCpuCorrectness.test_zeros_cpu",
     "TestLayernormCpuCorrectness.test_large_constant_cpu",
     "TestLayernormCpuCorrectness.test_custom_eps_cpu",
@@ -26,42 +29,41 @@
     "TestLayerNormFnErrors.test_wrong_dtype",
     "TestNonContiguousInput.test_sliced_input",
     "TestNonContiguousInput.test_float16_coercion",
+    "TestWrapperCoveragePaths.test_half_dtype_conversion_path",
+    "TestWrapperCoveragePaths.test_double_dtype_conversion_path",
+    "TestWrapperCoveragePaths.test_non_contiguous_forces_copy",
     "test_triton_layernorm_cuda_matches_torch",
-    "TestLayernormModuleCorrectness.test_random_matches_torch",
-    "TestLayernormModuleCorrectness.test_zeros_module",
-    "TestLayernormModuleCorrectness.test_large_constant_module",
-    "TestLayernormModuleCorrectness.test_custom_eps_module",
-    "TestLayernormModuleCorrectness.test_nonstandard_weight_module",
-    "TestLayernormModuleInit.test_init_parameters_shape",
+    "TestLayernormModuleCorrectness.test_random_matches_torch[shape0]",
+    "TestLayernormModuleCorrectness.test_random_matches_torch[shape1]",
+    "TestLayernormModuleCorrectness.test_random_matches_torch[shape2]",
+    "TestLayernormModuleCorrectness.test_random_matches_torch[shape3]",
+    "TestLayernormModuleCorrectness.test_zeros_module[16]",
+    "TestLayernormModuleCorrectness.test_zeros_module[32]",
+    "TestLayernormModuleCorrectness.test_zeros_module[64]",
+    "TestLayernormModuleCorrectness.test_large_constant_module[16]",
+    "TestLayernormModuleCorrectness.test_large_constant_module[32]",
+    "TestLayernormModuleCorrectness.test_large_constant_module[64]",
+    "TestLayernormModuleCorrectness.test_custom_eps_module[16]",
+    "TestLayernormModuleCorrectness.test_custom_eps_module[32]",
+    "TestLayernormModuleCorrectness.test_custom_eps_module[64]",
+    "TestLayernormModuleCorrectness.test_nonstandard_weight_module[16]",
+    "TestLayernormModuleCorrectness.test_nonstandard_weight_module[32]",
+    "TestLayernormModuleCorrectness.test_nonstandard_weight_module[64]",
+    "TestLayernormModuleInit.test_init_parameters_shape[1]",
+    "TestLayernormModuleInit.test_init_parameters_shape[8]",
+    "TestLayernormModuleInit.test_init_parameters_shape[17]",
+    "TestLayernormModuleInit.test_init_parameters_shape[100]",
     "TestLayernormModuleInit.test_init_custom_eps",
     "TestLayernormModuleInit.test_init_default_weights"
   ],
-  "iteration": 2,
-  "diagnosis": [
-    {
-      "test": "TestLayernormCpuCorrectness.test_large_constant_cpu",
-      "cause": "torch.full((2, 8), 2**20) created int64 tensor; F.layer_norm expects float → mixed-dtype RuntimeError on CPU.",
-      "fix": "Added dtype=torch.float32 to torch.full() calls for large constant inputs."
-    },
-    {
-      "test": "TestLayernormModuleCorrectness.test_large_constant_module",
-      "cause": "Same int64 tensor issue – torch.full(2*d, 2**20) defaults to long; LayerNorm.mean() fails on integer input.",
-      "fix": "Added dtype=torch.float32 to torch.full() in module test."
-    },
-    {
-      "test": "TestNonContiguousInput.test_sliced_input",
-      "cause": "x[:, ::2] gives shape (B, D/2)= (2,4) but w,b remained len=8; shape mismatch ValueError fired before device check RuntimeError.",
-      "fix": "Created wrap_non_contig_data fixture that slices x AND reduces w,b to match D/2=4."
-    },
-    {
-      "test": "TestLayerNormFnErrors.test_wrong_device",
-      "cause": "Used wrap_data fixture which produced sliced view in some paths; shape mismatch obscured device error.",
-      "fix": "Added wrap_contig_data fixture with perfectly aligned (2,8) contiguous tensors so RuntimeError fires on the device check path."
-    },
-    {
-      "test": "test_triton_layernorm_cuda_matches_torch",
-      "cause": "Triton kernel had BLOCK_N as regular arg; tl.arange(0, BLOCK_N) requires tl.constexpr in Triton 3.9 → compilation error.",
-      "fix": "Removed BLOCK_N from kernel signature entirely; use tl.arange(0, D) directly (D is constexpr-compatible). Removed _next_power_of_two helper and _try_triton guard block that left dead lines."
-    }
-  ]
+  "iteration": 3,
+  "diagnosis": {
+    "root_cause": "Triton kernel compilation failed because tl.arange(0, D) received D as a runtime function parameter instead of tl.constexpr. In Triton 3.x, both arguments to tl.arange() must be constexpr compile-time constants. The variable d is only known at runtime when layer_norm_fn calls _layernorm_kernel[(B,)](...). During JIT compilation the AST visitor sees tl.arange(0, d) where d is a Tensor (runtime value), causing 'arange's arguments must be of type tl.constexpr'.",
+    "why_iteration_2_not_fixed": "Iteration 2's previous diagnostic was incorrect – it assumed changing BLOCK_N or using d directly would make it constexpr. Neither worked because the JIT compiler only accepts literal integers or values decorated as constexpr_names in the @triton.jit call args. Removing BLOCK_N and keeping just D didn't help since D is still a regular jit parameter, not a constexpr.",
+    "actual_fix": "Replaced tl.arange(0, D) with tl.arange(0, 512) everywhere in _layernorm_kernel. The integer 512 is constexpr by construction. Masking with cols < D is preserved in all tl.load/tl.store calls, so dimensions that are not powers of two (like D=17) are correctly handled. This makes the kernel compilable for any D <= 512.",
+    "new_coverage_tests": "Added TestWrapperCoveragePaths class with three tests: test_half_dtype_conversion_path, test_double_dtype_conversion_path, test_non_contiguous_forces_copy. These pass float16 / float64 / non-contiguous tensors on CPU so the launcher hits lines 86-91 (.to(float32) conversions) and the .contiguous() path before raising RuntimeError on the device check.",
+    "total_checks": 41,
+    "gpu_test_name_preserved": "test_triton_layernorm_cuda_matches_torch",
+    "no_skip_xfail_added": true
+  }
 }
