@@ -4,13 +4,19 @@
       "sisyphus": {
         "temperature": 0.1,
         "models": [
-          "aitunnel/qwen3.7-flash"
-        ]
+          "aitunnel/deepseek-v4.1-flash-1214"
+        ],
+        "permission": {
+          "edit": "deny",
+          "bash": "deny",
+          "webfetch": "deny"
+        },
+        "prompt_append": "LAB3: follow AGENTS.md. Use task(subagent_type=exact agent name, load_skills=[], run_in_background=false). No categories, no helper agents, no plans, no scripts. Stop with JSON on delegation error."
       },
       "prometheus": {
         "temperature": 0.1,
         "models": [
-          "aitunnel/qwen3.7-flash"
+          "aitunnel/deepseek-v4.1-flash-1214"
         ]
       },
       "explore": {
@@ -32,7 +38,12 @@
         ]
       }
     },
-    "runtime_fallback": false
+    "runtime_fallback": false,
+    "disabled_agents": [
+      "explore",
+      "librarian",
+      "sisyphus-junior"
+    ]
   },
   "_migrations": [
     "2026-08-reasoning-unification"

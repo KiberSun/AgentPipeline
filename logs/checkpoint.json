@@ -1,0 +1,28 @@
+{
+  "stage": "run",
+  "iteration": 1,
+  "message": "pytest code=1: 6 failed / 31 passed; gpu_passed=false; line-rate 71% ниже порога 80%",
+  "evidence": [
+    "pytest собрал 37 тестов, из них 6 провалились (test_large_constant_cpu, test_sliced_input, test_triton_layernorm_cuda_matches_torch, test_large_constant_module[16/32/64])",
+    "gpu_passed=false — CUDA-тест упал с triton.compiler.errors.CompilationError: arange's arguments must be of type tl.constexpr (в ядре _layernorm_kernel D и BLOCK_N передаются как runtime-значения)",
+    "coverage: layernorm.py 100%, triton_layernorm.py 67%; общий line-rate 71% < порога 80%",
+    "3 из 6 паданий — dtype mismatch (torch.full((2,d), 2**20) создаёт Long, mean() не принимает Long): test_large_constant_cpu + 3×test_large_constant_module",
+    "Всё выполнено в WSL Ubuntu через /mnt/d/Labs/Semester3/Chernobaev/venv/bin/python"
+  ],
+  "cause": "Ошибка LLM",
+  "resolution": "Написаны тесты (design) и настроена среда (env); pytest запущен (run) — код ошибки 1 из-за 6 фейлов; pipeline_result.json создан автоматически со статусом FAIL",
+  "files": [
+    "tests/__init__.py",
+    "tests/test_layernorm.py",
+    "src/ops/triton_layernorm.py",
+    "tests/manifest.json",
+    "requirements.txt",
+    "ENV.md",
+    "Dockerfile",
+    "logs/env.json",
+    "logs/run.json",
+    "logs/last_run.log",
+    "pipeline_result.json",
+    "coverage.xml"
+  ]
+}

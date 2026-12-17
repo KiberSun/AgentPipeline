@@ -1,0 +1,46 @@
+{
+  "iteration": 1,
+  "python": "/mnt/d/Labs/Semester3/Chernobaev/venv/bin/python",
+  "commands": [
+    {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "/mnt/d/Labs/Semester3/Chernobaev/venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--find-links=.local/wheels",
+        "-r",
+        "requirements.txt"
+      ],
+      "code": 0
+    },
+    {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "/mnt/d/Labs/Semester3/Chernobaev/venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/",
+        "-v",
+        "-rs",
+        "--cov=src",
+        "--junitxml=logs/pytest.xml",
+        "--cov-branch",
+        "--cov-report=xml",
+        "--cov-report=term-missing"
+      ],
+      "code": 1
+    }
+  ],
+  "gpu_passed": false,
+  "code": 1,
+  "status": "FAIL"
+}

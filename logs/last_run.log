@@ -1,0 +1,406 @@
+> /mnt/d/Labs/Semester3/Chernobaev/venv/bin/python -m pip install --no-index --find-links=.local/wheels -r requirements.txt
+Looking in links: .local/wheels
+Requirement already satisfied: torch==2.15.0 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from -r requirements.txt (line 1)) (2.15.0)
+Requirement already satisfied: triton==3.9.0 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from -r requirements.txt (line 2)) (3.9.0)
+Requirement already satisfied: pytest==9.2.0 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from -r requirements.txt (line 3)) (9.2.0)
+Requirement already satisfied: pytest-cov==7.1.0 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from -r requirements.txt (line 4)) (7.1.0)
+Requirement already satisfied: filelock in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (4.2.9)
+Requirement already satisfied: typing-extensions>=4.13.0 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (4.16.0)
+Requirement already satisfied: setuptools>=77.0.3 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (84.2.1)
+Requirement already satisfied: sympy>=1.13.3 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (3.7)
+Requirement already satisfied: jinja2 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (3.1.6)
+Requirement already satisfied: fsspec>=0.8.5 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (2026.9.0)
+Requirement already satisfied: cuda-toolkit==13.2.2 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (13.2.2)
+Requirement already satisfied: cuda-bindings<14,>=13.0.3 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (13.5.0)
+Requirement already satisfied: nvidia-cudnn-cu13==9.26.0.51 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (9.26.0.51)
+Requirement already satisfied: nvidia-cusparselt-cu13==0.8.1 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (0.8.1)
+Requirement already satisfied: nvidia-nccl-cu13==2.30.7 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (2.30.7)
+Requirement already satisfied: nvidia-nvshmem-cu13==3.7.2 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from torch==2.15.0->-r requirements.txt (line 1)) (3.7.2)
+Requirement already satisfied: iniconfig>=2 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from pytest==9.2.0->-r requirements.txt (line 3)) (2.3.1)
+Requirement already satisfied: packaging>=24 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from pytest==9.2.0->-r requirements.txt (line 3)) (26.4)
+Requirement already satisfied: pluggy<2,>=1.6 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from pytest==9.2.0->-r requirements.txt (line 3)) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from pytest==9.2.0->-r requirements.txt (line 3)) (2.21.0)
+Requirement already satisfied: coverage>=7.10.6 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from coverage[toml]>=7.10.6->pytest-cov==7.1.0->-r requirements.txt (line 4)) (7.18.0)
+Requirement already satisfied: nvidia-cublas==13.4.1.3.* in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (13.4.1.3)
+Requirement already satisfied: nvidia-cuda-nvrtc==13.2.86.* in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (13.2.86)
+Requirement already satisfied: nvidia-cuda-runtime==13.2.86.* in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (13.2.86)
+Requirement already satisfied: nvidia-cufft==12.2.0.57.* in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (12.2.0.57)
+Requirement already satisfied: nvidia-nvjitlink<14,>=13.2.86 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (13.5.37)
+Requirement already satisfied: nvidia-cufile==1.17.1.22.* in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (1.17.1.22)
+Requirement already satisfied: nvidia-cuda-cupti==13.2.86.* in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (13.2.86)
+Requirement already satisfied: nvidia-cusolver==12.2.0.11.* in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (12.2.0.11)
+Requirement already satisfied: nvidia-cusparse==12.7.10.12.* in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (12.7.10.12)
+Requirement already satisfied: nvidia-nvtx==13.2.86.* in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0->-r requirements.txt (line 1)) (13.2.86)
+Requirement already satisfied: nvidia-cuda-cccl in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from nvidia-nvshmem-cu13==3.7.2->torch==2.15.0->-r requirements.txt (line 1)) (13.3.5.0.6)
+Requirement already satisfied: cuda-pathfinder>=1.4.2 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from cuda-bindings<14,>=13.0.3->torch==2.15.0->-r requirements.txt (line 1)) (1.8.6)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from sympy>=1.13.3->torch==2.15.0->-r requirements.txt (line 1)) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages (from jinja2->torch==2.15.0->-r requirements.txt (line 1)) (3.0.4)
+> /mnt/d/Labs/Semester3/Chernobaev/venv/bin/python -m pytest tests/ -v -rs --cov=src --junitxml=logs/pytest.xml --cov-branch --cov-report=xml --cov-report=term-missing
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /mnt/d/Labs/Semester3/Chernobaev/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/d/Labs/Semester3/Chernobaev/Lab3
+plugins: platformdirs-4.14.8, cov-7.1.0
+collecting ... collected 37 items
+
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_random_matches_torch[shape0] PASSED [  2%]
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_random_matches_torch[shape1] PASSED [  5%]
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_random_matches_torch[shape2] PASSED [  8%]
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_random_matches_torch[shape3] PASSED [ 10%]
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_zeros_cpu PASSED [ 13%]
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_large_constant_cpu FAILED [ 16%]
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_custom_eps_cpu PASSED [ 18%]
+tests/test_layernorm.py::TestLayernormCpuCorrectness::test_non_square_shape_cpu PASSED [ 21%]
+tests/test_layernorm.py::TestLayerNormFnErrors::test_wrong_ndim PASSED   [ 24%]
+tests/test_layernorm.py::TestLayerNormFnErrors::test_weight_length_mismatch PASSED [ 27%]
+tests/test_layernorm.py::TestLayerNormFnErrors::test_bias_length_mismatch PASSED [ 29%]
+tests/test_layernorm.py::TestLayerNormFnErrors::test_wrong_device PASSED [ 32%]
+tests/test_layernorm.py::TestNonContiguousInput::test_sliced_input FAILED [ 35%]
+tests/test_layernorm.py::TestNonContiguousInput::test_float16_coercion PASSED [ 37%]
+tests/test_layernorm.py::test_triton_layernorm_cuda_matches_torch FAILED [ 40%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape0] PASSED [ 43%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape1] PASSED [ 45%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape2] PASSED [ 48%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_random_matches_torch[shape3] PASSED [ 51%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_zeros_module[16] PASSED [ 54%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_zeros_module[32] PASSED [ 56%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_zeros_module[64] PASSED [ 59%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_large_constant_module[16] FAILED [ 62%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_large_constant_module[32] FAILED [ 64%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_large_constant_module[64] FAILED [ 67%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_custom_eps_module[16] PASSED [ 70%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_custom_eps_module[32] PASSED [ 72%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_custom_eps_module[64] PASSED [ 75%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_nonstandard_weight_module[16] PASSED [ 78%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_nonstandard_weight_module[32] PASSED [ 81%]
+tests/test_layernorm.py::TestLayernormModuleCorrectness::test_nonstandard_weight_module[64] PASSED [ 83%]
+tests/test_layernorm.py::TestLayernormModuleInit::test_init_parameters_shape[1] PASSED [ 86%]
+tests/test_layernorm.py::TestLayernormModuleInit::test_init_parameters_shape[8] PASSED [ 89%]
+tests/test_layernorm.py::TestLayernormModuleInit::test_init_parameters_shape[17] PASSED [ 91%]
+tests/test_layernorm.py::TestLayernormModuleInit::test_init_parameters_shape[100] PASSED [ 94%]
+tests/test_layernorm.py::TestLayernormModuleInit::test_init_custom_eps PASSED [ 97%]
+tests/test_layernorm.py::TestLayernormModuleInit::test_init_default_weights PASSED [100%]
+
+=================================== FAILURES ===================================
+_____________ TestLayernormCpuCorrectness.test_large_constant_cpu ______________
+
+self = <tests.test_layernorm.TestLayernormCpuCorrectness object at 0x7c57a0caebe0>
+seed = None
+
+    def test_large_constant_cpu(self, seed):
+        x = torch.full((2, 8), 2 ** 20)
+        w = torch.tensor([2.0] * 8)
+        b = torch.tensor([-1.0] * 8)
+>       result = _layer_norm_ref(x, 1e-5, w, b)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_layernorm.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_layernorm.py:17: in _layer_norm_ref
+    return F.layer_norm(x, [x.shape[-1]], weight=weight, bias=bias, eps=eps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = tensor([[1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576],
+        [1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576]])
+normalized_shape = [8], weight = tensor([2., 2., 2., 2., 2., 2., 2., 2.])
+bias = tensor([-1., -1., -1., -1., -1., -1., -1., -1.]), eps = 1e-05
+
+    def layer_norm(
+        input: Tensor,
+        normalized_shape: list[int],
+        weight: Tensor | None = None,
+        bias: Tensor | None = None,
+        eps: float = 1e-5,
+    ) -> Tensor:
+        r"""Apply Layer Normalization for last certain number of dimensions.
+    
+        See :class:`~torch.nn.LayerNorm` for details.
+        """
+        if has_torch_function_variadic(input, weight, bias):
+            return handle_torch_function(
+                layer_norm,
+                (input, weight, bias),
+                input,
+                normalized_shape,
+                weight=weight,
+                bias=bias,
+                eps=eps,
+            )
+>       return torch.layer_norm(
+            input, normalized_shape, weight, bias, eps, torch.backends.cudnn.enabled
+        )
+E       RuntimeError: mixed dtype (CPU): all inputs must share same datatype.
+
+../venv/lib/python3.14/site-packages/torch/nn/functional.py:2993: RuntimeError
+___________________ TestNonContiguousInput.test_sliced_input ___________________
+
+self = <tests.test_layernorm.TestNonContiguousInput object at 0x7c57a0cfcb90>
+wrap_data = (tensor([[ 1.3032,  0.4879,  1.1340, -0.3556,  0.3618,  1.9993,  0.6630,  0.7047],
+        [ 0.0213, -0.8293, -1.0809,...5071,  0.0821,  0.4440, -0.7240]]), tensor([1., 1., 1., 1., 1., 1., 1., 1.]), tensor([0., 0., 0., 0., 0., 0., 0., 0.]))
+
+    def test_sliced_input(self, wrap_data):
+        """Wrap should handle non-contiguous input via .contiguous()."""
+        x_raw, w, b = wrap_data
+        x_nc = x_raw[:, ::2].clone().detach()  # strided -> non-contiguous
+        ref = F.layer_norm(x_nc, [x_nc.shape[1]], weight=w[:x_nc.shape[1]],
+                           bias=b[:x_nc.shape[1]], eps=1e-5)
+        # Direct call to our wrapper on CPU must raise RuntimeError (device mismatch)
+        with pytest.raises(RuntimeError):
+>           _layer_norm_fn_gpu(x_nc, w, b)
+
+tests/test_layernorm.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+x = tensor([[ 1.3032,  1.1340,  0.3618,  0.6630],
+        [ 0.0213, -1.0809,  0.5071,  0.4440]])
+weight = tensor([1., 1., 1., 1., 1., 1., 1., 1.])
+bias = tensor([0., 0., 0., 0., 0., 0., 0., 0.]), eps = 1e-05
+
+    def layer_norm_fn(x, weight, bias, eps=1e-5):
+        if x.ndim != 2:
+            raise ValueError(f"Expected 2-D tensor, got {x.ndim}-D")
+        _, d = x.shape
+        w_len = len(weight) if isinstance(weight, torch.Tensor) else 0
+        b_len = len(bias) if isinstance(bias, torch.Tensor) else 0
+        if w_len != d:
+>           raise ValueError(f"weight length ({w_len}) must match feature dim ({d})")
+E           ValueError: weight length (8) must match feature dim (4)
+
+src/ops/triton_layernorm.py:57: ValueError
+___________________ test_triton_layernorm_cuda_matches_torch ___________________
+
+args = (constexpr[0], <triton.language.core.tensor object at 0x7c57976c3000>)
+kwargs = {'_semantic': <triton.language.semantic.TritonSemantic object at 0x7c57976683e0>}
+
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if "_semantic" not in kwargs or kwargs["_semantic"] is None:
+            raise ValueError("Did you forget to add @triton.jit ? "
+                             "(`_semantic` argument must be provided outside of JIT functions.)")
+>       return fn(*args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^
+
+../venv/lib/python3.14/site-packages/triton/language/core.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../venv/lib/python3.14/site-packages/triton/language/core.py:1866: in arange
+    return _semantic.arange(start, end)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <triton.language.semantic.TritonSemantic object at 0x7c57976683e0>
+start = 0, end = <triton.language.core.tensor object at 0x7c57976c3000>
+ret_ty = None
+
+    def arange(self, start: int, end: int, *, ret_ty: tl.block_type = None) -> TensorTy:
+        if not isinstance(start, int) or not isinstance(end, int):
+>           raise ValueError("arange's arguments must be of type tl.constexpr")
+E           ValueError: arange's arguments must be of type tl.constexpr
+
+../venv/lib/python3.14/site-packages/triton/language/semantic.py:614: ValueError
+
+The above exception was the direct cause of the following exception:
+
+    def test_triton_layernorm_cuda_matches_torch():
+        """Run only when a CUDA device and triton are available; skip otherwise."""
+        # Import inside test so missing-triton failure doesn't affect CPU-only runs
+        try:
+            import torch.cuda
+            has_cuda = torch.cuda.is_available()
+        except Exception:
+            has_cuda = False
+    
+        if not has_cuda:
+            pytest.skip("No CUDA device found")
+    
+        try:
+            from src.ops.triton_layernorm import layer_norm_fn
+            has_triton = True
+        except (ImportError, AttributeError) as exc:
+            pytest.skip(f"triton unavailable: {exc}")
+    
+        dev = torch.device("cuda")
+    
+        sizes_and_scenarios = [
+            (1, "zeros"),
+            (16, "random"),
+            (17, "random"),   # non-power-of-two
+            (100, "random"),
+            (1, "large_const"),
+            (8, "all_zeros"),
+        ]
+    
+        for d_val, scenario in sizes_and_scenarios:
+            if scenario == "zeros":
+                x_np = torch.zeros(1, d_val, dtype=torch.float32, device=dev)
+            elif scenario == "large_const":
+                x_np = torch.full((1, d_val), 2 ** 20, dtype=torch.float32,
+                                  device=dev)
+            else:
+                torch.manual_seed(42)
+                x_np = torch.randn(1, d_val, dtype=torch.float32, device=dev)
+    
+            w_np = torch.ones(d_val, dtype=torch.float32, device=dev)
+            b_np = torch.zeros(d_val, dtype=torch.float32, device=dev)
+    
+>           y_triton = layer_norm_fn(x_np, w_np, b_np, eps=1e-5)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_layernorm.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/ops/triton_layernorm.py:84: in layer_norm_fn
+    _layernorm_kernel[(B,)](
+../venv/lib/python3.14/site-packages/triton/runtime/jit.py:375: in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venv/lib/python3.14/site-packages/triton/runtime/jit.py:765: in run
+    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venv/lib/python3.14/site-packages/triton/runtime/jit.py:917: in _do_compile
+    kernel = self.compile(src, target=target, options=options.__dict__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venv/lib/python3.14/site-packages/triton/compiler/compiler.py:307: in compile
+    module = src.make_ir(target, options, codegen_fns, module_map, context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <triton.compiler.compiler.ASTSource object at 0x7c579774bc50>
+target = GPUTarget(backend='cuda', arch=86, warp_size=32)
+options = CUDAOptions(num_warps=4, num_ctas=1, num_stages=3, warp_size=32, maxnreg=None, ptx_version=None, ptx_options=None, ir_...uda', sanitize_overflow=True, arch='sm86', instrumentation_mode='', fpsan_homomorphic_casts=False, min_shared_mem=None)
+codegen_fns = {'convert_custom_types': <function convert_custom_float8_sm80 at 0x7c57a0de2b90>, 'min_dot_size': <function min_dot_size.<locals>.check_dot_compatibility at 0x7c5797660eb0>}
+module_map = {'triton.language.extra.libdevice': <module 'triton.language.extra.cuda.libdevice' from '/mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages/triton/language/extra/cuda/libdevice.py'>}
+context = <triton._C.libtriton.ir.context object at 0x7c5797636650>
+
+    def make_ir(self, target: GPUTarget, options, codegen_fns, module_map, context):
+        from .code_generator import ast_to_ttir
+>       return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,
+                           module_map=module_map)
+E       triton.compiler.errors.CompilationError: at 9:11:
+E       def _layernorm_kernel(
+E           X_ptr, Y_ptr, W_ptr, B_ptr, mean_ptr,
+E           stride_x_row, stride_y_row, stride_w, stride_b, stride_mean,
+E           D, eps, BLOCK_N,
+E       ):
+E           """One-row-per-program-instance LayerNorm kernel with masking."""
+E           pid = tl.program_id(0)
+E           row_off = pid * stride_x_row
+E           cols = tl.arange(0, BLOCK_N)
+E                  ^
+E       arange's arguments must be of type tl.constexpr
+
+../venv/lib/python3.14/site-packages/triton/compiler/compiler.py:80: CompilationError
+________ TestLayernormModuleCorrectness.test_large_constant_module[16] _________
+
+self = <tests.test_layernorm.TestLayernormModuleCorrectness object at 0x7c57a0d04c50>
+seed = None, ln_default = LayerNorm()
+
+    def test_large_constant_module(self, seed, ln_default):
+        d = ln_default.weight.shape[0]
+        x = torch.full((2, d), 2 ** 20)
+>       result = ln_default(x)
+                 ^^^^^^^^^^^^^
+
+tests/test_layernorm.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../venv/lib/python3.14/site-packages/torch/nn/modules/module.py:1787: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venv/lib/python3.14/site-packages/torch/nn/modules/module.py:1798: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = LayerNorm()
+x = tensor([[1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576,
+         1048576, 1048576, 1048576, 1... 1048576, 1048576, 1048576, 1048576,
+         1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576]])
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+>       mean = x.mean(dim=-1, keepdim=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NotImplementedError: mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Long
+
+src/ops/layernorm.py:15: NotImplementedError
+________ TestLayernormModuleCorrectness.test_large_constant_module[32] _________
+
+self = <tests.test_layernorm.TestLayernormModuleCorrectness object at 0x7c57a0d04e50>
+seed = None, ln_default = LayerNorm()
+
+    def test_large_constant_module(self, seed, ln_default):
+        d = ln_default.weight.shape[0]
+        x = torch.full((2, d), 2 ** 20)
+>       result = ln_default(x)
+                 ^^^^^^^^^^^^^
+
+tests/test_layernorm.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../venv/lib/python3.14/site-packages/torch/nn/modules/module.py:1787: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venv/lib/python3.14/site-packages/torch/nn/modules/module.py:1798: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = LayerNorm()
+x = tensor([[1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576,
+         1048576, 1048576, 1048576, 1... 1048576, 1048576, 1048576, 1048576,
+         1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576]])
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+>       mean = x.mean(dim=-1, keepdim=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NotImplementedError: mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Long
+
+src/ops/layernorm.py:15: NotImplementedError
+________ TestLayernormModuleCorrectness.test_large_constant_module[64] _________
+
+self = <tests.test_layernorm.TestLayernormModuleCorrectness object at 0x7c58b080b890>
+seed = None, ln_default = LayerNorm()
+
+    def test_large_constant_module(self, seed, ln_default):
+        d = ln_default.weight.shape[0]
+        x = torch.full((2, d), 2 ** 20)
+>       result = ln_default(x)
+                 ^^^^^^^^^^^^^
+
+tests/test_layernorm.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../venv/lib/python3.14/site-packages/torch/nn/modules/module.py:1787: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venv/lib/python3.14/site-packages/torch/nn/modules/module.py:1798: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = LayerNorm()
+x = tensor([[1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576,
+         1048576, 1048576, 1048576, 1... 1048576, 1048576, 1048576, 1048576,
+         1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576, 1048576]])
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+>       mean = x.mean(dim=-1, keepdim=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NotImplementedError: mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Long
+
+src/ops/layernorm.py:15: NotImplementedError
+=============================== warnings summary ===============================
+tests/test_layernorm.py::test_triton_layernorm_cuda_matches_torch
+  /mnt/d/Labs/Semester3/Chernobaev/venv/lib/python3.14/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+    warn_once(FP_FUSION_DEFAULT_WARNING)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+-- generated xml file: /mnt/d/Labs/Semester3/Chernobaev/Lab3/logs/pytest.xml ---
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                          Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------
+src/ops/layernorm.py             13      0      0      0   100%
+src/ops/triton_layernorm.py      58     20     20      4    67%   9-10, 13->44, 21-41, 66, 68, 70
+-------------------------------------------------------------------------
+TOTAL                            71     20     20      4    71%
+Coverage XML written to file coverage.xml
+=================== 6 failed, 31 passed, 1 warning in 35.64s ===================

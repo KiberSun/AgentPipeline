@@ -1,0 +1,39 @@
+{
+  "files": [
+    "tests/__init__.py",
+    "tests/test_layernorm.py",
+    "src/ops/triton_layernorm.py",
+    "tests/manifest.json"
+  ],
+  "imports": [
+    "pytest",
+    "torch",
+    "torch.nn.functional",
+    "torch.testing.assert_close",
+    "src.ops.triton_layernorm",
+    "src.ops.layernorm"
+  ],
+  "cases": [
+    "TestLayernormCpuCorrectness.test_random_matches_torch",
+    "TestLayernormCpuCorrectness.test_zeros_cpu",
+    "TestLayernormCpuCorrectness.test_large_constant_cpu",
+    "TestLayernormCpuCorrectness.test_custom_eps_cpu",
+    "TestLayernormCpuCorrectness.test_non_square_shape_cpu",
+    "TestLayerNormFnErrors.test_wrong_ndim",
+    "TestLayerNormFnErrors.test_weight_length_mismatch",
+    "TestLayerNormFnErrors.test_bias_length_mismatch",
+    "TestLayerNormFnErrors.test_wrong_device",
+    "TestNonContiguousInput.test_sliced_input",
+    "TestNonContiguousInput.test_float16_coercion",
+    "test_triton_layernorm_cuda_matches_torch",
+    "TestLayernormModuleCorrectness.test_random_matches_torch",
+    "TestLayernormModuleCorrectness.test_zeros_module",
+    "TestLayernormModuleCorrectness.test_large_constant_module",
+    "TestLayernormModuleCorrectness.test_custom_eps_module",
+    "TestLayernormModuleCorrectness.test_nonstandard_weight_module",
+    "TestLayernormModuleInit.test_init_parameters_shape",
+    "TestLayernormModuleInit.test_init_custom_eps",
+    "TestLayernormModuleInit.test_init_default_weights"
+  ],
+  "iteration": 1
+}

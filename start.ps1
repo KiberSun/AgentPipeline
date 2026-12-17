@@ -10,6 +10,10 @@ if (!(Get-Command git -ErrorAction SilentlyContinue)) { $env:Path+=";$gitRoot\cm
 $env:Path="$pwd\.local\package\bin;$env:Path"
 if (!(Get-Command opencode -ErrorAction SilentlyContinue)) { throw "Install OpenCode CLI first" }
 if ($List) { opencode agent list; exit $LASTEXITCODE }
+$omo = Get-Content -LiteralPath .omo/omo.jsonc -Raw -Encoding UTF8 | ConvertFrom-Json
+$orchestrator = $omo.'[opencode]'.agents.sisyphus.models[0]
+if ($orchestrator -notmatch '^aitunnel/([^/]+)$') { throw "Invalid Sisyphus model" }
+$modelId = $Matches[1]
 $previousKey = $env:AITUNNEL_API_KEY
 try {
     if (!$env:AITUNNEL_API_KEY) {
@@ -20,14 +24,16 @@ try {
     if (!$env:AITUNNEL_API_KEY) { throw "Missing AI Tunnel key" }
     try {
         $catalog = Invoke-RestMethod -Uri "https://api.aitunnel.ru/v1/models" -Headers @{Authorization="Bearer $env:AITUNNEL_API_KEY"} -TimeoutSec 15 -MaximumRedirection 0
-        if ($catalog.data.id -contains "qwen3.7-flash") { Write-Host "AI Tunnel: qwen3.7-flash listed" }
-        else { Write-Warning "Model not listed. Check access to qwen3.7-flash." }
+        foreach ($id in @($modelId, "qwen3.7-flash")) {
+            if ($catalog.data.id -contains $id) { Write-Host "AI Tunnel: $id listed" }
+            else { Write-Warning "Model missing from catalog: $id" }
+        }
     } catch {
         if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 401) { throw "AI Tunnel rejected the key (401)." }
         Write-Warning "Could not verify the model catalog. Check the first response."
     }
     if ($Pipeline) { python scripts/pipeline.py }
-    else { opencode --model aitunnel/qwen3.7-flash }
+    else { opencode --model $orchestrator }
     $code = $LASTEXITCODE
 } finally {
     $env:AITUNNEL_API_KEY = $previousKey
